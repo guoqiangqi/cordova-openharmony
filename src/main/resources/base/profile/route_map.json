@@ -1,0 +1,12 @@
+{
+  "routerMap": [
+    {
+      "name": "InAppBrowser",
+      "pageSourceFile": "src/main/ets/components/InAppBrowser/InAppBrowser.ets",
+      "buildFunction": "PageBrowser",
+      "data": {
+        "description" : "this is InAppBrowser"
+      }
+    }
+  ]
+}

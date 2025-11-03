@@ -1,0 +1,14 @@
+{
+  "name": "@magongshou/harmony-cordova",
+  "version": "2.0.1",
+  "description": "Cordova,跨平台SDK,自带所有插件遵守cordova官方接口规范，几分钟内完成android/ios项目迁移鸿蒙",
+  "main": "Index.ets",
+  "keywords":["cordova","跨平台","鸿蒙跨平台","鸿蒙cordova", "PhoneGap","harmony cordova"],
+  "author": "magongshou888",
+  "license": "Apache-2.0",
+  "homepage":"https://space.bilibili.com/3546591447222658",
+  "repository":"https://gitee.com/magongshou/harmony-cordova",
+  "dependencies": {
+    "libcordova.so": "file:./src/main/cpp/types/libcordova"
+  }
+}
