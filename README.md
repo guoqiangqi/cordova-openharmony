@@ -1,36 +1,40 @@
+# cordova-openharmony框架说明
+
 <div align="center">
-    <h2 align="center">cordova-openharmony框架说明</h2>
-    <div align="center">cordova-openharmony是cordova的鸿蒙化版本，所有接口兼容Cordova的Android和iOS版本</div>
+
+cordova-openharmony是cordova的鸿蒙化版本，所有接口兼容Cordova的Android和iOS版本
+
 </div>
 
 ## 本文档说明
-本文档仅说明cordova-openharmony框架部分的使用手册、开发说明，集成步骤等，不包括demo，demo部分参考<a href="https://gitcode.com/OpenHarmony-Cordova/cordova-openharmony-everything">everything版本仓库</a>
+
+本文档仅说明cordova-openharmony框架部分的使用手册、开发说明，集成步骤等，不包括demo，demo部分参考[everything版本仓库](https://gitcode.com/OpenHarmony-Cordova/cordova-openharmony-everything)
 
 ## 开发说明
+
 cordova-openharmony是cordova的鸿蒙化版本，并支持ArkTS侧和C/C++侧自定义插件研发，框架采用C/C++研发，底层使用自研Socket TCP/IP通讯，封装了HTTP/HTTPS协议通讯解决各种跨域访问问题，无需配置web服务端，同时结合webview的通讯协议栈，大大提高应用层网络请求效率。
 
 ## 附加说明
+
 cordova-openharmony使用多页面视图研发，同时兼容Android和iOS原有的单页面视图，原有项目可以轻松移植；另外在复杂项目中，可以使用cordova-openharmony的多页面视图功能，创建多个webview协同工作。
 
 ## 开发背景
-cordova是Apache基金会的开源项目，官方网站：<a href="https://cordova.apache.org">https://cordova.apache.org</a>，是<font color="red">移动端跨平台框架，地位不可撼动，大量厂商直接或间接采用此框架开发APP</font>；但是目前不支持HarmonyOS Next版本，开发者将原Android和Ios项目移植到HarmonyOS Next版，无法适配，为此我们研发了cordova-openharmony，遵守cordova官方标准，原有项目无需投入任何研发轻松移植到鸿蒙系统；新开发的项目，一次研发就适用于Android、Ios和HarmonyOS三大平台，也节省了大量的时间和人力成本。
+
+cordova是Apache基金会的开源项目，官方网站：[https://cordova.apache.org](https://cordova.apache.org)，是<font color="red">移动端跨平台框架，地位不可撼动，大量厂商直接或间接采用此框架开发APP</font>；但是目前不支持HarmonyOS Next版本，开发者将原Android和Ios项目移植到HarmonyOS Next版，无法适配，为此我们研发了cordova-openharmony，遵守cordova官方标准，原有项目无需投入任何研发轻松移植到鸿蒙系统；新开发的项目，一次研发就适用于Android、Ios和HarmonyOS三大平台，也节省了大量的时间和人力成本。
 
 ---
+
 ## 框架自带插件
-<table width="100%">
-    <tr>
-      <th width="30%">插件ID</th>
-      <th width="70%">接口说明</th>
-    </tr>
-<tr>
-      <td>CoreHarmony插件</td>
-      <td>
-            <div>名称：鸿蒙内核插件对标CoreAndroid插件</div>
-            <hr>
-            <div>Cordova内部插件，主要Cordova内部使用，同时也提供了外部使用的方法，例如清除缓存，返回等，列举使用方法如下：</div>
-            <hr>
-<pre>
-//清除缓存
+
+### CoreHarmony插件
+
+**名称**：鸿蒙内核插件对标CoreAndroid插件
+
+Cordova内部插件，主要Cordova内部使用，同时也提供了外部使用的方法，例如清除缓存，返回等，列举使用方法如下：
+
+**清除缓存：**
+
+```javascript
 cordova.exec(
     function(successMessage) {
     },
@@ -40,8 +44,11 @@ cordova.exec(
     'clearCache',
     []
 );
+```
 
-//清除历史数据
+**清除历史数据：**
+
+```javascript
 cordova.exec(
     function(successMessage) {
     },
@@ -51,7 +58,13 @@ cordova.exec(
     'clearHistory',
     [] // 空数组，因为不需要参数
 );
-//打开外置浏览器，打开内置浏览器建议使用cordova-plugin-inappbrowser
+```
+
+**打开外置浏览器：**
+
+打开内置浏览器建议使用cordova-plugin-inappbrowser
+
+```javascript
 cordova.exec(
     function(successMessage) {
     },
@@ -61,134 +74,193 @@ cordova.exec(
     'loadUrl',
     ["https://developer.huawei.com", {openexternal:true}]
 );
-</pre>
-        </td>
-    </tr>
-    <tr>
-      <td>cordova-plugin-inappbrowser</td>
-      <td>
-        <div>名称：内置浏览器</div>
-        <hr>
-        <div>框架自带内置浏览器，主要用于在页面中打开新窗口时，自动打开内置浏览器加载页面，举例如下，另外框架部分不包括该插件的JS部分，如果使用JS侧动态控制，请安装cordova-plugin-inappbrowser插件的全量功能。</div>
-        <hr>
-<pre>
-< !--自动激活内置浏览器和路由功能，打开新窗口加载页面 -->
-< !--访问网络，请设置网络权限-->
-< a href="https://developer.huawei.com" target="_blank">打开新页面< /a>
-</pre>
-        <div>config.xml配置如下</div>
-<pre>
-< !--cordova内部系统导航条背景色 -->
-< preference name="NavigationBarBackgroundColor" value="#F90707" />
-</pre>
-<pre>
-< !--cordova内部系统导航条文字按钮颜色 -->
-< preference name="NavigationBarFontColor" value="#ffffff" />
-</pre>
-<pre>
-< !--cordova内部系统导航条title位置left|center|right -->
-< preference name="NavigationBarFontAlign" value="center" />
-</pre>
-<pre>
-< !--导航栏高度配置-->
-< preference name="NavigationBarHeight" value="44" />
-</pre>
-    </td>
-    </tr>
-<tr>
-      <td>cordova-plugin-splashscreen</td>
-      <td >
-        <div>名称：web闪屏插件</div>
-        <hr>
-        <div>cordova-openharmony框架自带闪屏功能，在web页面没有加载全部完成时先显示闪屏，页面加载完毕后闪屏消失，框架部分不包括该插件的JS侧部分功能，如果需要JS侧控制部分，请安装cordova-plugin-splashscreen的全量功能，多页面视图只有第一个视图会出现闪屏，其他视图不会自动出现闪屏，其他视图推荐使用预加载和预渲染功能实现页面秒显，无需闪屏。</div>
-        <hr>
-        <div>鸿蒙闪屏资源图片说明</div>
-        <div>资源图片名称竖屏：splash_portrait，横屏：splash_landscape，存放在在resource/media目录下，如果资源图片不存在，闪屏不启动</div>
-        <div>在config.xml配置相关参数举例如下：</div>
-        <p>在web加载完成后，自动隐藏</p>
-        <pre>< preference name="AutoHideSplashScreen" value="true" /></pre>
-        <p>必须在web加载完成后，延迟3秒钟关闭（0禁用闪屏）</p>
-        <pre>< preference name="SplashScreenDelay" value="3000" /></pre>
-        <p>0禁用闪屏, 显示持续时间（在web初始化完后，显示的时间）</p>
-        <pre>< preference name="SplashScreenDelay" value="1000"/></pre>
-        <p>显示Spinner</p>
-        <pre>< preference name="ShowSplashScreenSpinner" value="ture"/></pre>
-        <p>全屏显示</p>
-        <pre>< preference name="SplashMaintainAspectRatio" value="ture"/></pre>
-        <p>设置Spinner颜色</p>
-        <pre>< preference name="SplashScreenSpinnerColor" value="#ffffff"/></pre>
-        <p>闪屏消失动画持续时间</p>
-        <pre>< preference name="FadeSplashScreenDuration" value="2000"/></pre>
-        <p>闪屏全屏显示true:全屏，false：非全屏</p>
-        <pre>< preference name="SplashMaintainAspectRatio" value="true"/></pre>
-        <p>闪屏关闭后全屏显示true:全屏，false：非全屏</p>
-        <pre>< preference name="FullScreenAfterCloseSplash" value="false" /></pre>
-    </td>
-</tr>
-</table>
+```
+
+### cordova-plugin-inappbrowser
+
+**名称**：内置浏览器
+
+框架自带内置浏览器，主要用于在页面中打开新窗口时，自动打开内置浏览器加载页面，举例如下，另外框架部分不包括该插件的JS部分，如果使用JS侧动态控制，请安装cordova-plugin-inappbrowser插件的全量功能。
+
+**使用示例：**
+
+```html
+<!--自动激活内置浏览器和路由功能，打开新窗口加载页面 -->
+<!--访问网络，请设置网络权限-->
+<a href="https://developer.huawei.com" target="_blank">打开新页面</a>
+```
+
+**config.xml配置如下：**
+
+```xml
+<!--cordova内部系统导航条背景色 -->
+<preference name="NavigationBarBackgroundColor" value="#F90707" />
+
+<!--cordova内部系统导航条文字按钮颜色 -->
+<preference name="NavigationBarFontColor" value="#ffffff" />
+
+<!--cordova内部系统导航条title位置left|center|right -->
+<preference name="NavigationBarFontAlign" value="center" />
+
+<!--导航栏高度配置-->
+<preference name="NavigationBarHeight" value="44" />
+```
+
+### cordova-plugin-splashscreen
+
+**名称**：web闪屏插件
+
+cordova-openharmony框架自带闪屏功能，在web页面没有加载全部完成时先显示闪屏，页面加载完毕后闪屏消失，框架部分不包括该插件的JS侧部分功能，如果需要JS侧控制部分，请安装cordova-plugin-splashscreen的全量功能，多页面视图只有第一个视图会出现闪屏，其他视图不会自动出现闪屏，其他视图推荐使用预加载和预渲染功能实现页面秒显，无需闪屏。
+
+**鸿蒙闪屏资源图片说明：**
+
+资源图片名称竖屏：`splash_portrait`，横屏：`splash_landscape`，存放在在resource/media目录下，如果资源图片不存在，闪屏不启动
+
+**在config.xml配置相关参数举例如下：**
+
+- **在web加载完成后，自动隐藏：**
+
+```xml
+<preference name="AutoHideSplashScreen" value="true" />
+```
+
+- **必须在web加载完成后，延迟3秒钟关闭（0禁用闪屏）：**
+
+```xml
+<preference name="SplashScreenDelay" value="3000" />
+```
+
+- **0禁用闪屏, 显示持续时间（在web初始化完后，显示的时间）：**
+
+```xml
+<preference name="SplashScreenDelay" value="1000"/>
+```
+
+- **显示Spinner：**
+
+```xml
+<preference name="ShowSplashScreenSpinner" value="ture"/>
+```
+
+- **全屏显示：**
+
+```xml
+<preference name="SplashMaintainAspectRatio" value="ture"/>
+```
+
+- **设置Spinner颜色：**
+
+```xml
+<preference name="SplashScreenSpinnerColor" value="#ffffff"/>
+```
+
+- **闪屏消失动画持续时间：**
+
+```xml
+<preference name="FadeSplashScreenDuration" value="2000"/>
+```
+
+- **闪屏全屏显示true:全屏，false：非全屏：**
+
+```xml
+<preference name="SplashMaintainAspectRatio" value="true"/>
+```
+
+- **闪屏关闭后全屏显示true:全屏，false：非全屏：**
+
+```xml
+<preference name="FullScreenAfterCloseSplash" value="false" />
+```
 
 ---
 
 ## cordova-openharmony源码集成使用说明
-1，打开DevEco创建项目，选择Empty Ability进入下一步(next)，填写必要信息，点击完成(finish)，工程创建完成。
 
-2，下载本har包工程，解压后将顶级目录改为cordova，放入主工程文件夹中，此时在DevEco中已经可以看到cordova的har工程了。</p>
+### 1. 创建项目
 
-3，控制台（Terminal)进入主工程entry目录执行“ohpm install ../cordova"，然后再修改entry/build-profile.json5(项目级）配置文件,在modules模块中增加
-<pre>
+打开DevEco创建项目，选择Empty Ability进入下一步(next)，填写必要信息，点击完成(finish)，工程创建完成。
+
+### 2. 集成源码
+
+下载本har包工程，解压后将顶级目录改为cordova，放入主工程文件夹中，此时在DevEco中已经可以看到cordova的har工程了。
+
+### 3. 安装依赖
+
+控制台（Terminal)进入主工程entry目录执行`ohpm install ../cordova`，然后再修改entry/build-profile.json5(项目级）配置文件,在modules模块中增加：
+
+```json5
 {
     "name": "cordova", 
     "srcPath": "./cordova", 
 }
-</pre>
-<div>以上三步操作后，已经在主工程中集成了cordova的源码har包</div>
+```
 
-4，Android项目移植：
-<p>Android项目：复制原有Android studio的工程assets目录下面的所有文件到鸿蒙工程entry/src/main/resources/rawfile目录下，原Android工程的assets目录必须包含www目录，www目录包含index.html（必须）、cordova.js（必须）、cordova_plugins.js（必须）、plugins目录（必须）、css目录、js目录等，如果要指定加载页面，不使用默认页面，请查看高级功能部分说明。复制成功后，仍需要安装Android包含的鸿蒙版插件。</p>
-<p>iOS项目：第一步：复制Xcode的Ios工程目录下的Staging目录下的www文件夹复制到鸿蒙工程entry/src/main/resources/rawfile目录下。第二步：Xcode工程的config.xml文件在Staging目录下，Xcode工程的该文件不能直接被cordova-openharmony使用，需要进行转换，该文件主要记录的是插件的名称和初始化的类，因为鸿蒙版是根据android的config.xml进行插件初始化的，因此需要将Xcode工程config.xml转为安卓的config.xml，请将Xcode工程使用node加入安卓平台，系统会自动生成android版的config.xml。然后将文件复制到鸿蒙版工程的entry/src/main/resources/rawfile下。复制成功后，仍需要安装iOS包含的鸿蒙版插件。</p>
-<p>如果您没有Android和iOS项目，需要使用cordova的命令化工具，创建Android项目，创建成功后，再按照Android项目移植方法操作即可。</p>
+以上三步操作后，已经在主工程中集成了cordova的源码har包
 
-5，打开鸿蒙工程文件entry/src/main/etx/pages/Index.ets文件，修改代码如下（可以直接全部拷贝和复制到Index.ets文件中）：
-  <pre>
-      import { MainPage, pageBackPress, pageHideEvent, pageShowEvent, PluginEntry} from '@magongshou/harmony-cordova/Index';
-      //import { TestPlugin } from "../plugins/TestPlugin" //自定义插件TestPlugin，根据实际情况导入自己的自定义插件
-      @Entry
-      @Component
-      struct Index {
-        //ArkTs侧的自定义插件：配置插件名称和对象,请查看自定义查看开发部分
-        cordovaPlugs:Array< PluginEntry> = []; 
-        /*
-        cordovaPlugs:Array< PluginEntry> =
-        [
-            {
-              pluginName: 'TestPlugin', //插件名称
-              pluginObject:new TestPlugin() //实例化插件对象供cordova调用
-            }
-        ];
-        */
-        onPageShow(){
-          pageShowEvent(); //页面显示通知cordova
-        }
-        onBackPress() {
-          pageBackPress(); //拦截返回键由cordova处理
-          return true;
-        }
-        onPageHide() {
-          pageHideEvent(); //页面隐藏通知cordova
-        }
-        build() {
-          RelativeContainer() {
-            //默认加载rawfile/www/index.html
-            //如果要指定加载页面参考高级功能部分
-            MainPage({isWebDebug:false,cordovaPlugs:this.cordovaPlugs}); 
-          }
-          .height('100%')
-          .width('100%')
-        }
+### 4. 项目移植
+
+**Android项目移植：**
+
+复制原有Android studio的工程assets目录下面的所有文件到鸿蒙工程entry/src/main/resources/rawfile目录下，原Android工程的assets目录必须包含www目录，www目录包含index.html（必须）、cordova.js（必须）、cordova_plugins.js（必须）、plugins目录（必须）、css目录、js目录等，如果要指定加载页面，不使用默认页面，请查看高级功能部分说明。复制成功后，仍需要安装Android包含的鸿蒙版插件。
+
+**iOS项目移植：**
+
+第一步：复制Xcode的Ios工程目录下的Staging目录下的www文件夹复制到鸿蒙工程entry/src/main/resources/rawfile目录下。
+
+第二步：Xcode工程的config.xml文件在Staging目录下，Xcode工程的该文件不能直接被cordova-openharmony使用，需要进行转换，该文件主要记录的是插件的名称和初始化的类，因为鸿蒙版是根据android的config.xml进行插件初始化的，因此需要将Xcode工程config.xml转为安卓的config.xml，请将Xcode工程使用node加入安卓平台，系统会自动生成android版的config.xml。然后将文件复制到鸿蒙版工程的entry/src/main/resources/rawfile下。复制成功后，仍需要安装iOS包含的鸿蒙版插件。
+
+**新建项目：**
+
+如果您没有Android和iOS项目，需要使用cordova的命令化工具，创建Android项目，创建成功后，再按照Android项目移植方法操作即可。
+
+### 5. 修改Index.ets文件
+
+打开鸿蒙工程文件entry/src/main/etx/pages/Index.ets文件，修改代码如下（可以直接全部拷贝和复制到Index.ets文件中）：
+
+```typescript
+import { MainPage, pageBackPress, pageHideEvent, pageShowEvent, PluginEntry} from '@magongshou/harmony-cordova/Index';
+//import { TestPlugin } from "../plugins/TestPlugin" //自定义插件TestPlugin，根据实际情况导入自己的自定义插件
+@Entry
+@Component
+struct Index {
+  //ArkTs侧的自定义插件：配置插件名称和对象,请查看自定义查看开发部分
+  cordovaPlugs:Array< PluginEntry> = []; 
+  /*
+  cordovaPlugs:Array< PluginEntry> =
+  [
+      {
+        pluginName: 'TestPlugin', //插件名称
+        pluginObject:new TestPlugin() //实例化插件对象供cordova调用
       }
-  </pre>
-6，打开鸿蒙工程文件/entry/src/main/ets/entryAbility/EntryAbility.ets文件,修改onCreate函数如下
-<pre>
+  ];
+  */
+  onPageShow(){
+    pageShowEvent(); //页面显示通知cordova
+  }
+  onBackPress() {
+    pageBackPress(); //拦截返回键由cordova处理
+    return true;
+  }
+  onPageHide() {
+    pageHideEvent(); //页面隐藏通知cordova
+  }
+  build() {
+    RelativeContainer() {
+      //默认加载rawfile/www/index.html
+      //如果要指定加载页面参考高级功能部分
+      MainPage({isWebDebug:false,cordovaPlugs:this.cordovaPlugs}); 
+    }
+    .height('100%')
+    .width('100%')
+  }
+}
+```
+
+### 6. 修改EntryAbility.ets文件
+
+打开鸿蒙工程文件/entry/src/main/ets/entryAbility/EntryAbility.ets文件,修改onCreate函数如下：
+
+```typescript
 import { AbilityConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
@@ -199,44 +271,34 @@ onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
    hilog.info(0x0000, 'testTag', '%{public}s', 'Ability onCreate');
    webview.WebviewController.initializeWebEngine();//webview引擎初始化
 }
+```
 
-</pre>
+### 7. 完成
 
-7，做以上代码修改后，鸿蒙的移植已经完毕，可以使用模拟器或者真机进行编译和测试了。
+做以上代码修改后，鸿蒙的移植已经完毕，可以使用模拟器或者真机进行编译和测试了。
 
 ---
 
 ## 高级用法，区别于Android和iOS
-1，自定义webview打开路径页面路径，支持rawfile资源文件、沙箱路径、在线网页
 
-2，自定义用户scheme，用于cordova内部拦截scheme的请求
-
-3，拦截自定义的scheme，在webview端并处理
-
-4，在原生层，直接设置cordovaWebview属性和注入新的js代码，不通过插件实现，用于原生组件和webview组件显示在同一视图界面
-
-5，多webview界面，即多页面视图，自定义webId，使用自定义插件各webview之间通讯，可用于平板等大屏幕研发需求
-
-6，多webview之间的通讯，参考自定义插件研发示例代码说明
-
-7，动态创建组件，在webview和NodeController相结合实现动态创建和显示组件时，切记一定要设定webId参数，避免重复创建webview
-
-8，父组件感知MainPage子组件的所有生命周期，在不同的周期执行相应的操作
-
-9，在同一个webview中加载在线网页，也可以本地页面和在线网页混合开发
-
-10,加载不包含cordova.js页面，父组件控制webview的返回键，或者自己控制路由
-
-11，MainPage的路由开关控制，便于MainPage嵌套使用，路由子页面内再嵌套使用MainPage
-
-12,自定义cookie，传入cookie键值对
-
-13,自定义webview字体大小缩放百分比，支持适老化，屏蔽跟随系统字体大小变化
-
-14,同层渲染，以及同层渲染组件和Cordova插件结合的使用的方法
+1. 自定义webview打开路径页面路径，支持rawfile资源文件、沙箱路径、在线网页
+2. 自定义用户scheme，用于cordova内部拦截scheme的请求
+3. 拦截自定义的scheme，在webview端并处理
+4. 在原生层，直接设置cordovaWebview属性和注入新的js代码，不通过插件实现，用于原生组件和webview组件显示在同一视图界面
+5. 多webview界面，即多页面视图，自定义webId，使用自定义插件各webview之间通讯，可用于平板等大屏幕研发需求
+6. 多webview之间的通讯，参考自定义插件研发示例代码说明
+7. 动态创建组件，在webview和NodeController相结合实现动态创建和显示组件时，切记一定要设定webId参数，避免重复创建webview
+8. 父组件感知MainPage子组件的所有生命周期，在不同的周期执行相应的操作
+9. 在同一个webview中加载在线网页，也可以本地页面和在线网页混合开发
+10. 加载不包含cordova.js页面，父组件控制webview的返回键，或者自己控制路由
+11. MainPage的路由开关控制，便于MainPage嵌套使用，路由子页面内再嵌套使用MainPage
+12. 自定义cookie，传入cookie键值对
+13. 自定义webview字体大小缩放百分比，支持适老化，屏蔽跟随系统字体大小变化
+14. 同层渲染，以及同层渲染组件和Cordova插件结合的使用的方法
 
 示例代码如下：
-<pre>
+
+```typescript
 import { MainPage, pageBackPress, pageHideEvent, pageShowEvent} from '@magongshou/harmony-cordova/Index';
 import { CordovaWebView, PluginEntry, MainPageCycle } from '@magongshou/harmony-cordova/Index';
 import { SetResourceReplace} from '@magongshou/harmony-cordova/Index';
@@ -724,7 +786,7 @@ export struct Index {
           *    "file://"+getContext().resourceDir+"/www/index.html":file协议加载el1级别沙箱路径文件
           *    cordova支持使用虚拟域名www.example.com加载本地文件，也支持使用file协议加载本地文件
           *    改变this.indexPage的值，webview会重新加载页面
-          *customSchemes:自定义scheme,多个scheme用“，”分隔
+          *customSchemes:自定义scheme,多个scheme用"，"分隔
           *onInterceptWebRequest 返回null放行，返回具体的WebResourceResponse
           *    参考https://developer.huawei.com/consumer/cn/doc/harmonyos-guides-V5/web-cross-origin-V5 说明
           *onSetCordovaWebAttribute 设置webview属性和注入新的js代码
@@ -806,13 +868,17 @@ export struct Index {
     }
   }
 }
-</pre>
+```
 
 ## 自定义ArKTS插件研发
+
 自定义插件研发，需具备cordova插件研发和鸿蒙原生研发能力，自定义插件接口遵守cordova sdk官方规范，以自定义插件TestPlugin、为例：
 
-（1）新建ArkTs文件，取名字为TestPlugin，示例代码如下，具体功能参考示例代码注释说明。
-<pre>
+### （1）新建ArkTs文件
+
+新建ArkTs文件，取名字为TestPlugin，示例代码如下，具体功能参考示例代码注释说明。
+
+```typescript
 import { CordovaPlugin,CordovaInterface, CallbackContext} from '@magongshou/harmony-cordova/Index';
 import { CordovaWebView, MessageStatus, PluginResult} from '@magongshou/harmony-cordova/Index';
 import { PromptAction } from '@kit.ArkUI';
@@ -1079,9 +1145,13 @@ export class TestPlugin extends CordovaPlugin {
     return true;
   }
 }
-</pre>
-（2）插件的配置：ArkTs侧插件写好以后，在entry/src/main/ets/pages/index.ets文件中配置，支持多页面视图，各个视图拥有自己的插件，以及各视图之间通讯
-<pre>
+```
+
+### （2）插件的配置
+
+ArkTs侧插件写好以后，在entry/src/main/ets/pages/index.ets文件中配置，支持多页面视图，各个视图拥有自己的插件，以及各视图之间通讯：
+
+```typescript
 import { MainPage, pageBackPress, pageHideEvent, pageShowEvent, PluginEntry} from '@magongshou/harmony-cordova/Index';
 import { TestPlugin } from "../plugins/TestPlugin"//引入插件
 struct Index {
@@ -1123,58 +1193,60 @@ struct Index {
         .width('100%')
     }
 }
-</pre>
-(3)js侧插件调用完全遵守cordova官方调用规范，主要有如下两种方式：
-<div>1,直接调用,无需做任何配置，代码如下</div>
-<pre>
+```
+
+### （3）JS侧插件调用
+
+js侧插件调用完全遵守cordova官方调用规范，主要有如下两种方式：
+
+**1. 直接调用，无需做任何配置，代码如下：**
+
+```javascript
 cordova.exec(function(result){
     console.log(result);
 },function(error){
     console.log(error);
 },"TestPlugin", "openOtherPage", [{name:'chenlh'},{name:'magongshou'}]);
-</pre>
+```
 
-<div>
-2,根据官方文档，对插件进行二次封装plugins/***/www/***.js，封装完毕后，在config.xml和codova_plugins.js文件中配置，具体配置可以在线查找cordova sdk自定义插件研发相关知识,这里不做详细解释，请参考<a href="https://cordova.apache.org/docs/en/12.x/guide/hybrid/plugins/index.html">https://cordova.apache.org/docs/en/12.x/guide/hybrid/plugins/index.html</a>
-</div>
+**2. 根据官方文档，对插件进行二次封装**
 
-(4)自定义插件实现原理简述，由于HarmonyOS提供ArkTS和C/C++ API，Cordova sdk是使用C/C++研发，自定义插件是跨语言调用，调用顺序为：js侧->C/C++侧->ArkTs侧，回调是相反顺序，不过ArkTS侧的插件也可以直接调用JS侧。自定义插件的研发根据具体实现的功能，可以选择使用ArkTS开发，也可选择C/C++开发。目前开放的只有使用ArkTs研发自定义插件，只有本开发者才可以使用C/C++研发插件，如果您在研发自定义插件时，如果觉得插件本身使用C/C++研发更为合适，请和本开发者联系以提供技术支持，当然您在使用ArkTS研发自定义插件时遇到什么问题也可以联系本开发者提供技术支持。
+根据官方文档，对插件进行二次封装`plugins/***/www/***.js`，封装完毕后，在config.xml和codova_plugins.js文件中配置，具体配置可以在线查找cordova sdk自定义插件研发相关知识,这里不做详细解释，请参考[https://cordova.apache.org/docs/en/12.x/guide/hybrid/plugins/index.html](https://cordova.apache.org/docs/en/12.x/guide/hybrid/plugins/index.html)
+
+### （4）自定义插件实现原理简述
+
+由于HarmonyOS提供ArkTS和C/C++ API，Cordova sdk是使用C/C++研发，自定义插件是跨语言调用，调用顺序为：js侧->C/C++侧->ArkTs侧，回调是相反顺序，不过ArkTS侧的插件也可以直接调用JS侧。自定义插件的研发根据具体实现的功能，可以选择使用ArkTS开发，也可选择C/C++开发。目前开放的只有使用ArkTs研发自定义插件，只有本开发者才可以使用C/C++研发插件，如果您在研发自定义插件时，如果觉得插件本身使用C/C++研发更为合适，请和本开发者联系以提供技术支持，当然您在使用ArkTS研发自定义插件时遇到什么问题也可以联系本开发者提供技术支持。
 
 ---
 
-
 ## 自定义C++插件研发
+
 研发自定义C++侧插件，您可以参考cordova/src/main/cpp/CoreHarmony的插件，编写C++侧插件，具体步骤如下：
 
-（1）在源码集成的cordova工程中，在源码的CPP目录内新建一个插件目录，保存您的自定义插件；
+1. 在源码集成的cordova工程中，在源码的CPP目录内新建一个插件目录，保存您的自定义插件；
+2. 在新目录中新建一个class，该class要继承CordovaPlugin类；
+3. 实现execute函数，具体函数接口参考CordovaPlugin类注释说明；
+4. 在您的CPP文件中，添加REGISTER_PLUGIN_CLASS()注册您的插件名称；用于实例化您的插件对象；
+5. 如果您的插件中需要调用ArkTS侧的代码，需要调用executeArkTs（同步）或者executeArkTsAsync（异步）执行ArkTS侧代码，参数说明参考CordovaPlugin类注释说明；
+6. 如果您的ArkTS侧需要把执行结果通知到C++侧的插件，在ArkTS侧需要调用onArkTsResult函数通知C++侧，C++侧的插件也要实现onArkTsResult这个函数，并在execute中实现调用；
+7. 在完成您的插件研发后需要将您的cpp文件添加到CMakeLists.txt中，完成编译；
+8. C++侧的插件调用方法和ArkTS侧插件调用方法完全一样，请参考ArkTs插件调用方法，调用您的C++插件。
 
-（2）在新目录中新建一个class，该class要继承CordovaPlugin类；
-
-（3）实现execute函数，具体函数接口参考CordovaPlugin类注释说明；
-
-（4）在您的CPP文件中，添加REGISTER_PLUGIN_CLASS()注册您的插件名称；用于实例化您的插件对象；
-
-（5）如果您的插件中需要调用ArkTS侧的代码，需要调用executeArkTs（同步）或者executeArkTsAsync（异步）执行ArkTS侧代码，参数说明参考CordovaPlugin类注释说明；
-
-（6）如果您的ArkTS侧需要把执行结果通知到C++侧的插件，在ArkTS侧需要调用onArkTsResult函数通知C++侧，C++侧的插件也要实现onArkTsResult这个函数，并在execute中实现调用；
-
-（7）在完成您的插件研发后需要将您的cpp文件添加到CMakeLists.txt中，完成编译；
-
-（8）C++侧的插件调用方法和ArkTS侧插件调用方法完全一样，请参考ArkTs插件调用方法，调用您的C++插件。
-
-----
+---
 
 ## Web加载性能优化
-1，预启动web和预渲染
+
+### 1. 预启动web和预渲染
 
 在应用启动后，在EntryAbility代码中，后台启动web引擎，并在后台渲染页面，进入page页面后，页面秒开，关闭页面后，页面进入后台，不会销毁web，下次打开仍可秒开；需提醒的是，在使用Cordova的页面预渲染时，会初始化cordova插件，有可能会出现在用户没有同意隐私政策前，初始化插件会访问系统资源。
 
 该功能需要对mainPage的组件进行二次封装，自己可以根据需要修改代码，如需技术支持请联系本开发者，提供封装方法和源码如下：
-<div>参考连接：</div>
-<div><a href="https://developer.huawei.com/consumer/cn/doc/best-practices/bpta-web-develop-optimization">https://developer.huawei.com/consumer/cn/doc/best-practices/bpta-web-develop-optimization</a></div>
-（1）在pages中新建ArkTs文件，命名为WebBuilder.ets,复制一下代码
 
-<pre>
+参考连接：[https://developer.huawei.com/consumer/cn/doc/best-practices/bpta-web-develop-optimization](https://developer.huawei.com/consumer/cn/doc/best-practices/bpta-web-develop-optimization)
+
+**（1）在pages中新建ArkTs文件，命名为WebBuilder.ets,复制以下代码：**
+
+```typescript
 import { MainPage, MainPageCycle, PluginEntry } from '@magongshou/harmony-cordova';
 import { BuilderNode, FrameNode, NodeController } from '@kit.ArkUI';
 import { webview } from '@kit.ArkWeb';
@@ -1260,11 +1332,11 @@ export const getNWeb = (url : string, uiContext:UIContext) : MainPagePageNodeCon
     return createNWeb(url, uiContext);
   }
 }
+```
 
-</pre>
+**（2）修改EntryAbility.ets,添加预启动web和预渲染代码：**
 
-（2）,修改EntryAbility.ets,添加预启动web和预渲染代码
-<pre>
+```typescript
 //省略了其他代码
 onWindowStageCreate(windowStage: window.WindowStage): void {
     windowStage.loadContent('pages/Splash', (err) => {
@@ -1274,10 +1346,11 @@ onWindowStageCreate(windowStage: window.WindowStage): void {
       createNWeb('/www3/index3.html', windowStage.getMainWindowSync().getUIContext());
     });
   }
-</pre>
+```
 
-（3），修改Index.ets启动cordova封装的mainPage页面，此时秒开，效率和传统打开mainPage相比大大提高
-<pre>
+**（3）修改Index.ets启动cordova封装的mainPage页面，此时秒开，效率和传统打开mainPage相比大大提高：**
+
+```typescript
 build() {
     Column() {
       RelativeContainer() {
@@ -1287,14 +1360,16 @@ build() {
       }
       .height('100%')
       .width('100%')
-</pre>
+}
+```
 
-2，资源拦截替换的JavaScript生成字节码缓存（Code Cache）
+### 2. 资源拦截替换的JavaScript生成字节码缓存（Code Cache）
 
 使用Cordova框架，根据Apache Cordova的标准，所有页面和JS文件都在本地，鸿蒙Cordova内部已经使用了拦截和替换功能，如果您加载的是在线资源或者JS文件，并且强制使用了Cordova协议栈（通过config.xml配置或者SetCordovaProtocolUrl函数设置），Cordova SDK也进行了资源缓存，如果您加载的是在线页面，使用webview的协议栈，可以结合MainPage提供的生命周期函数onInterceptWebRequest进行拦截，对于在线的js文件，也可以直接打包到本地的沙箱目录下，通过Cordova提供的SetResourceReplace函数进行拦截替换，以提供加载页面速度。示例代码如下：
 
-参考连接：<a href="https://developer.huawei.com/consumer/cn/doc/best-practices/bpta-web-develop-optimization#section172031338172719">https://developer.huawei.com/consumer/cn/doc/best-practices/bpta-web-develop-optimization#section172031338172719</a>
-<pre>
+参考连接：[https://developer.huawei.com/consumer/cn/doc/best-practices/bpta-web-develop-optimization#section172031338172719](https://developer.huawei.com/consumer/cn/doc/best-practices/bpta-web-develop-optimization#section172031338172719)
+
+```typescript
 //省略有其他代码，以下是js预编译示例代码
     configs: Array< Config> = [
     {
@@ -1340,13 +1415,19 @@ onInterceptWebRequest(request: WebResourceRequest, webTag:string):ESObject {
 
 //省略有其他代码
 MainPage({isWebDebug:true, indexPage:"https://www.tongecn.com", lifeCycle:data.mainPageCycle， parentPage:this,onInterceptWebRequest:this.onInterceptWebRequest});
+```
 
-</pre>
+---
 
 ## 常见问题
-1，鸿蒙返回键不起作用，就是手势事件，从左往右快速滑动，app不返回上一页面，或者到了顶层页面不退出应用
+
+### 1. 鸿蒙返回键不起作用
+
+鸿蒙返回键不起作用，就是手势事件，从左往右快速滑动，app不返回上一页面，或者到了顶层页面不退出应用。
+
 不同的框架有不同的处理方式，如果不管使用的是什么框架，只在cordova层处理的，需要监听返回键事件，代码如下：
-<pre>
+
+```javascript
 document.addEventListener("deviceready", onDeviceReady, false);
 function onDeviceReady() {
           document.addEventListener("backbutton", onBackKeyDown, false);
@@ -1356,9 +1437,11 @@ function onBackKeyDown() {
     //自己处理返回
     //退出app: navigator.app.exitApp();
 }
-</pre>
+```
+
 如果采用ionic angularjs框架，可以采用如下代码：
-<pre>
+
+```javascript
 function showConfirm() {
    //处理退出应用的逻辑
 }
@@ -1378,82 +1461,131 @@ $ionicPlatform.registerBackButtonAction(function (e) {
   e.preventDefault();
   return false;
 }, 101);
-</pre>
-说明：无论采用什么框架都可以在cordova层通过监听backbutton返回事件自己处理。
+```
+
+**说明**：无论采用什么框架都可以在cordova层通过监听backbutton返回事件自己处理。
 
 如果加载的页面不包含cordova.js需要传入控制webview路由MainPageOnBackPress对象控制返回
 
-3，如何访问沙箱资源文件
-<div>采用cdvfile://访问沙箱文件，以downloadImage.png为例：</div>
-<div>cdvfile:///data/storage/el2/base/files/chuzhitong/downloadedImage.png</div>
-<div>如果是file://作为MainPage的入口页，也可以使用file://协议访问本地文件，沙箱资源文件可以是图片（png,jpg,svg等）、js、html等，请参考最后的file://协议说明</div>
+### 2. 如何访问沙箱资源文件
 
+采用`cdvfile://`访问沙箱文件，以downloadImage.png为例：
 
-4，http协议的cookie说明，如果您使用http协议非https协议，请参考如下cookie说明
-   <p>（1）,同源请求：例如您是直接在MainPage传入网址例如传入http://www.tongecn.com，cordova会自动处理cookie，无需手动处理</p> 
-   <p>（2）,跨域请求：例如您加载的文件在沙箱路径或者rawfile目录下的文件，在html文件中使用的http发送的GET/POST请求，此时需要再在config.xml里面配置http请求的域名，以便以cordova为http处理cookie，配置如下</p>
-    <pre>
-< !--在config.xml 静态配置，静态配置所有请求，包括img、css、js等有cordova处理-->
-< cordova-protocol-force value="***.***.com" />
-    </pre>
-    <pre>
+```
+cdvfile:///data/storage/el2/base/files/chuzhitong/downloadedImage.png
+```
+
+如果是`file://`作为MainPage的入口页，也可以使用`file://`协议访问本地文件，沙箱资源文件可以是图片（png,jpg,svg等）、js、html等，请参考最后的file://协议说明
+
+### 3. HTTP协议的cookie说明
+
+如果您使用http协议非https协议，请参考如下cookie说明：
+
+**（1）同源请求：**
+
+例如您是直接在MainPage传入网址例如传入`http://www.tongecn.com`，cordova会自动处理cookie，无需手动处理
+
+**（2）跨域请求：**
+
+例如您加载的文件在沙箱路径或者rawfile目录下的文件，在html文件中使用的http发送的GET/POST请求，此时需要再在config.xml里面配置http请求的域名，以便以cordova为http处理cookie，配置如下：
+
+在config.xml 静态配置，静态配置所有请求，包括img、css、js等有cordova处理：
+
+```xml
+<!--在config.xml 静态配置，静态配置所有请求，包括img、css、js等有cordova处理-->
+<cordova-protocol-force value="***.***.com" />
+```
+
+在ArkTs侧运行态动态设置http的cookie,http的请GET/POST自动携带cookie，cordova不出来静态资源，静态资源有webview处理：
+
+```typescript
 //在ArkTs侧运行态动态设置http的cookie,http的请GET/POST自动携带cookie，cordova不出来静态资源，静态资源有webview处理
 aboutToAppear() {
     SetCordovaProtocolUrl("***.****.com");
 }
-    </pre>
-    <p>（3）,https协议：您发送的请求是https协议，非http协议，cordova会自动处理cookie，无需手动处理</p>
-    <p>（4）,手动设置cookie：如果您要在ArkTs侧运行态手动设置cookie,请参考不常用的高级功能部分</p>
+```
 
-5，虚拟域名www.example.com、自定义域名、localhost、file协议和cdvfile协议的详细说明
+**（3）HTTPS协议：**
 
-<div>加载rawfile目录下的页面时，通过DevTools工具测试时或者在日志log中会看到<span>https://www.example.com</span>的域名,可能会感到疑虑或者惊慌，接下来详细介绍一下，为什么使用此域名</div>
-<p>鸿蒙无法使用file协议直接加载rawfile目录的文件，因此使用www.example.com虚拟域名代替file协议，因此您看到https://www.example.com就理解为file://即可</p>
-<p>在config.xml里面添加< preference name="Hostname" value="app.com" />使用自定义域名加载本地文件</p>
-<p>使用http(s)://localhost可以加载沙箱目录文件</p>
-<p>使用cdvfile://协议加载沙箱目录文件</p>
-<p>说明：如果您的h5程序中有使用file://协议，在MainPage中就必须使用file://协议进入首页，否则file协议无法加载本地文件，cordova完全支持file://协议加载文件，无论是从资源文件夹加载还是从沙箱路径加载鸿蒙cordova完全支持</p>
+您发送的请求是https协议，非http协议，cordova会自动处理cookie，无需手动处理
 
-6，屏蔽跟随系统字体大小
+**（4）手动设置cookie：**
 
-<div>在app.json5中增加configuration选项以屏蔽跟随系统字体大小，具体配置方法参考：https://developer.huawei.com/consumer/cn/doc/harmonyos-guides/app-configuration-file</div>
-<div>在EntryAbility的onWindowStageCreate函数中增加windowStage.setDefaultDensityEnabled(true);屏蔽跟随显示大小缩放，参考：https://developer.huawei.com/consumer/cn/doc/harmonyos-references/js-apis-window#setdefaultdensityenabled12</div>
+如果您要在ArkTs侧运行态手动设置cookie,请参考不常用的高级功能部分
 
-7，跨域错误
-<div>cordova已经解决了所有的跨域访问，同时会自动携带cookie，并兼容所有的自定义http头，无需做任何配置，但是前端withCredentials设置为true时，需要相应的配置解决跨域</div>
-<div>在前端发送POST、GET请求，withCredentials为true时，同时您的服务器依赖于自定义http头例如X-Auth-Token Test-Type，mainPage要传入相应的参数如下：</div>
-<pre>
+### 4. 虚拟域名www.example.com、自定义域名、localhost、file协议和cdvfile协议的详细说明
+
+加载rawfile目录下的页面时，通过DevTools工具测试时或者在日志log中会看到`https://www.example.com`的域名,可能会感到疑虑或者惊慌，接下来详细介绍一下，为什么使用此域名：
+
+- 鸿蒙无法使用file协议直接加载rawfile目录的文件，因此使用www.example.com虚拟域名代替file协议，因此您看到`https://www.example.com`就理解为`file://`即可
+- 在config.xml里面添加`<preference name="Hostname" value="app.com" />`使用自定义域名加载本地文件
+- 使用`http(s)://localhost`可以加载沙箱目录文件
+- 使用`cdvfile://`协议加载沙箱目录文件
+
+**说明**：如果您的h5程序中有使用file://协议，在MainPage中就必须使用file://协议进入首页，否则file协议无法加载本地文件，cordova完全支持file://协议加载文件，无论是从资源文件夹加载还是从沙箱路径加载鸿蒙cordova完全支持
+
+### 5. 屏蔽跟随系统字体大小
+
+- 在app.json5中增加configuration选项以屏蔽跟随系统字体大小，具体配置方法参考：[https://developer.huawei.com/consumer/cn/doc/harmonyos-guides/app-configuration-file](https://developer.huawei.com/consumer/cn/doc/harmonyos-guides/app-configuration-file)
+- 在EntryAbility的onWindowStageCreate函数中增加`windowStage.setDefaultDensityEnabled(true);`屏蔽跟随显示大小缩放，参考：[https://developer.huawei.com/consumer/cn/doc/harmonyos-references/js-apis-window#setdefaultdensityenabled12](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/js-apis-window#setdefaultdensityenabled12)
+
+### 6. 跨域错误
+
+cordova已经解决了所有的跨域访问，同时会自动携带cookie，并兼容所有的自定义http头，无需做任何配置，但是前端withCredentials设置为true时，需要相应的配置解决跨域。
+
+在前端发送POST、GET请求，withCredentials为true时，同时您的服务器依赖于自定义http头例如X-Auth-Token Test-Type，mainPage要传入相应的参数如下：
+
+```typescript
 mainPage({customHttpHeaders:"X-Auth-Token,Test-Type",isAllowCredentials:true})
-</pre>
-<div>如果没有设置会报跨域错误：</div>
-<div>Access to XMLHttpRequest at '*****' from origin '****' has been blocked by CORS policy: The value of the 'Access-Control-Allow-Origin' header in the response must not be the wildcard '*' when the request's credentials mode is 'include'. The credentials mode of requests initiated by the XMLHttpRequest is controlled by the withCredentials attribute.</div>
-<pre>
-解决方法：在mainPage增加参数isAllowCredentials:true
-mainPage({isAllowCredentials:true})
-</pre>
-<div>Access to XMLHttpRequest at '*****' from origin '*****' has been blocked by CORS policy: Request header field ***** is not allowed by Access-Control-Allow-Headers in preflight response</div>
-<pre>
-解决方法：在mainPage增加自定义头，例如自定义http头X-Auth-Token Test-Type
-mainPage({customHttpHeaders:"X-Auth-Token,Test-Type", isAllowCredentials:true})
-</pre>
+```
 
-8，iframe跨域设置cookie
-<div>如果您使用的iframe加载了第三方页面，第三方页面直接使用js设置cookie，并不是通过http头Set-Cookie设置cookie的，js设置cookie，一定要加上SameSite=None;Secure,否则iframe会出现页面无法显示问题，因为请求http头不会自动携带cookie，设置cookie示例如下：</div>
-<pre>
+**如果没有设置会报跨域错误：**
+
+```
+Access to XMLHttpRequest at '*****' from origin '****' has been blocked by CORS policy: The value of the 'Access-Control-Allow-Origin' header in the response must not be the wildcard '*' when the request's credentials mode is 'include'. The credentials mode of requests initiated by the XMLHttpRequest is controlled by the withCredentials attribute.
+```
+
+**解决方法：**在mainPage增加参数isAllowCredentials:true
+
+```typescript
+mainPage({isAllowCredentials:true})
+```
+
+```
+Access to XMLHttpRequest at '*****' from origin '*****' has been blocked by CORS policy: Request header field ***** is not allowed by Access-Control-Allow-Headers in preflight response
+```
+
+**解决方法：**在mainPage增加自定义头，例如自定义http头X-Auth-Token Test-Type
+
+```typescript
+mainPage({customHttpHeaders:"X-Auth-Token,Test-Type", isAllowCredentials:true})
+```
+
+### 7. iframe跨域设置cookie
+
+如果您使用的iframe加载了第三方页面，第三方页面直接使用js设置cookie，并不是通过http头Set-Cookie设置cookie的，js设置cookie，一定要加上`SameSite=None;Secure`，否则iframe会出现页面无法显示问题，因为请求http头不会自动携带cookie，设置cookie示例如下：
+
+```javascript
 document.cookie = 'token=467d1510-xxxx-xxxx-xxxx-73852620effa1; path=/; SameSite=None; Secure';
-</pre>
-<div>如果第三方页面无法更改，请使用内置浏览器打开页面，或者直接使用a标签打开页面，a标签在鸿蒙的cordova中会自动触发内置浏览器，android和ios不具备该功能。示例代码如下：</div>
-<pre>
+```
+
+如果第三方页面无法更改，请使用内置浏览器打开页面，或者直接使用a标签打开页面，a标签在鸿蒙的cordova中会自动触发内置浏览器，android和ios不具备该功能。示例代码如下：
+
+```javascript
 //内置浏览器打开，可以配置相关参数，需集成内置浏览器插件
 window.open("https://www.*****.com/index.html", "title=测试标题");
-//a标签打开，会自动触发内置浏览器,
-< a href="https://www.*****.com/index.html" target="_blank">打开链接</a>
-</pre>
+```
 
-9,Cordova内部缓存时长设置
+```html
+<!--a标签打开，会自动触发内置浏览器-->
+<a href="https://www.*****.com/index.html" target="_blank">打开链接</a>
+```
+
+### 8. Cordova内部缓存时长设置
 
 默认请求下使用Cordova的协议栈访问网络，静态资源缓存一天，即24 * 60 * 60秒钟，如果您想自己配置缓存时长在config.xml里面添加如下配置：
-<pre>
-< !--cordova静态资源缓存时长,单位秒钟-->
-< cordova-cache-duration value="60" />
-</pre>
+
+```xml
+<!--cordova静态资源缓存时长,单位秒钟-->
+<cordova-cache-duration value="60" />
+```
