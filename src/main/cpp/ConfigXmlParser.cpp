@@ -49,7 +49,7 @@ void ConfigXmlParser::parseXml()
                         load = true;
                     }
                 }
-                if((node->getNode(j)->getAttr("name")->m_strValue == "android-package" || node->getNode(j)->getAttr("name")->m_strValue == "ios-package") && node->getNode(j)->getAttr("value")) {
+                if((node->getNode(j)->getAttr("name")->m_strValue == "android-package" || node->getNode(j)->getAttr("name")->m_strValue == "ios-package" || node->getNode(j)->getAttr("name")->m_strValue == "harmony-package") && node->getNode(j)->getAttr("value")) {
                     className = node->getNode(j)->getAttr("value")->m_strValue;
                     if(className.find_last_of(".") != string::npos) {
                         className = className.substr(className.find_last_of(".")+1);
