@@ -16,7 +16,7 @@
 
 #include "Application.h"
 #include "HttpUrl.h"
-#include "fileCache.h"
+#include "FileCache.h"
 
 string Application::g_databaseDir = "";
 string Application::g_strCachePath = "";

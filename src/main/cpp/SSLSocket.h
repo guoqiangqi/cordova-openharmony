@@ -17,7 +17,7 @@
 #ifndef CSSLSOCKET_H
 #define CSSLSOCKET_H
 
-#include "socket.h"
+#include "Socket.h"
 #include "openssl/ssl.h"
 #include "openssl/err.h"
 #include <openssl/core_names.h>

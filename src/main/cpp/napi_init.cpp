@@ -24,7 +24,7 @@
 #include "web/arkweb_interface.h"
 #include "CordovaViewController.h"
 #include "Application.h"
-#include "connpool.h"
+#include "ConnPool.h"
 #include "FileCache.h"
 #include "HttpUrl.h"
 #include <ace/xcomponent/native_interface_xcomponent.h>
