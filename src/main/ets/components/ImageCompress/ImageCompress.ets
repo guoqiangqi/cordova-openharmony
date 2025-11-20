@@ -15,47 +15,61 @@
  */
 
 import { image } from '@kit.ImageKit';
-import { fileIo as fs, fileUri, picker, ReadOptions, WriteOptions } from '@kit.CoreFileKit';
+import { fileIo as fs} from '@kit.CoreFileKit';
+import { BusinessError } from '@kit.BasicServicesKit';
 
 /**
- * packing压缩
+ * packing压缩后的图片保存为文件
  * @param sourcePixelMap：原始待压缩图片的PixelMap
- * @param imageQuality：图片质量参数
- * @returns data：返回压缩后的图片数据
+ * @param filePath：文件路径
+ * @Param packOpts：配置选项
+ * @returns fileSize：返回图片大小
  */
-async function packing(sourcePixelMap: image.PixelMap, imageQuality: number): Promise<ArrayBuffer> {
+async function packing(sourcePixelMap: image.PixelMap, filePath:string, packOpts : image.PackingOption): Promise<number> {
   const imagePackerApi = image.createImagePacker();
-  const packOpts: image.PackingOption = { format: "image/jpeg", quality: imageQuality };
-  const data: ArrayBuffer = await imagePackerApi.packToData(sourcePixelMap, packOpts);
-  return data;
+  let file = fs.openSync(filePath, fs.OpenMode.CREATE | fs.OpenMode.TRUNC | fs.OpenMode.READ_WRITE);
+  try {
+    await imagePackerApi.packToFile(sourcePixelMap, file.fd, packOpts);
+    let fileStat = fs.statSync(filePath);
+    return fileStat.size;
+  } catch (error) {
+    const err: BusinessError = error as BusinessError;
+    console.error(`current auth trust level is not supported. Code is ${err?.code}, message is ${err?.message}`);
+    return 0;
+  } finally {
+    fs.closeSync(file.fd);
+  }
 }
 
 /**
- * packing二分方式循环压缩
- * @param compressedImageData：图片压缩的ArrayBuffer
+ * 二分方式循环压缩
  * @param sourcePixelMap：原始待压缩图片的PixelMap
- * @param imageQuality：图片质量参数
+ * @param filePath：文件路径
+ * @Param packOpts：配置选项
  * @param maxCompressedImageByte：压缩目标图像字节长度
  * @returns compressedImageData：返回二分packing压缩后的图片数据
  */
-async function packingImage(compressedImageData: ArrayBuffer, sourcePixelMap: image.PixelMap, imageQuality: number, maxCompressedImageByte: number): Promise<ArrayBuffer> {
+async function packingImage(sourcePixelMap: image.PixelMap, filePath:string, packOpts : image.PackingOption, maxCompressedImageByte: number): Promise<number> {
   // 图片质量参数范围为0-100，这里以10为最小二分单位创建用于packing二分图片质量参数的数组。
+  let imageQuality: number = 0;
   const packingArray: number[] = [];
   const DICHOTOMY_ACCURACY = 10;
   // 性能知识点: 如果对图片压缩质量要求不高，建议调高最小二分单位dichotomyAccuracy，减少循环，提升packing压缩性能。
   for (let i = 0; i <= 100; i += DICHOTOMY_ACCURACY) {
     packingArray.push(i);
   }
+  let fileSize = 0;
   let left = 0; // 定义二分搜索范围的左边界
   let right = packingArray.length - 1; // 定义二分搜索范围的右边界
   // 二分压缩图片
   while (left <= right) {
     const mid = Math.floor((left + right) / 2); // 定义二分搜索范围的中间位置
     imageQuality = packingArray[mid]; // 获取二分中间位置的图片质量值
+    packOpts.quality = imageQuality;
     // 根据传入的图片质量参数进行packing压缩，返回压缩后的图片文件流数据。
-    compressedImageData = await packing(sourcePixelMap, imageQuality);
+    fileSize = await packing(sourcePixelMap, filePath, packOpts);
     // 判断查找一个尽可能接近但不超过压缩目标的压缩大小
-    if (compressedImageData.byteLength <= maxCompressedImageByte) {
+    if (fileSize <= maxCompressedImageByte) {
       // 二分目标值在右半边，继续在更高的图片质量参数（即mid + 1）中搜索
       left = mid + 1;
       // 判断mid是否已经二分到最后，如果二分完了，退出
@@ -63,11 +77,13 @@ async function packingImage(compressedImageData: ArrayBuffer, sourcePixelMap: im
         break;
       }
       // 获取下一次二分的图片质量参数（mid+1）压缩的图片文件流数据
-      compressedImageData = await packing(sourcePixelMap, packingArray[mid + 1]);
+      packOpts.quality = packingArray[mid + 1];
+      fileSize = await packing(sourcePixelMap, filePath, packOpts);
       // 判断用下一次图片质量参数（mid+1）压缩的图片大小是否大于指定图片的压缩目标大小。如果大于，说明当前图片质量参数（mid）压缩出来的
       // 图片大小最接近指定图片的压缩目标大小。传入当前图片质量参数mid，得到最终目标图片压缩数据。
-      if (compressedImageData.byteLength > maxCompressedImageByte) {
-        compressedImageData = await packing(sourcePixelMap, packingArray[mid]);
+      if (fileSize > maxCompressedImageByte) {
+          packOpts.quality = packingArray[mid];
+          fileSize = await packing(sourcePixelMap, filePath, packOpts);
         break;
       }
     } else {
@@ -75,56 +91,100 @@ async function packingImage(compressedImageData: ArrayBuffer, sourcePixelMap: im
       right = mid - 1;
     }
   }
-  return compressedImageData;
+  return fileSize;
 }
 
-//压缩图片入口函数
-export async function imageCompress(resourceFile:fs.File, filePath:string, fileSize:number): Promise<string>{
+/**
+ * 获取选择角度
+ * @param imageSource：图片的imageSource
+ * @returns rotate：返回旋转角度
+ */
+async function imageRotate(imageSource : image.ImageSource): Promise<number> {
+  try {
+    let options: image.ImagePropertyOptions = { index: 0, defaultValue: 'This key has no value!' };
+    const data: string = await imageSource.getImageProperty(image.PropertyKey.ORIENTATION, options);
+    const orientationMap: Record<string, number> = {
+      "Top-left": 0,// 无需旋转
+      "Top-right": 90,// 顺时针旋转90度
+      "Bottom-right": 180,// 顺时针旋转180度
+      "Bottom-left": 270,// 顺时针旋转270度（或逆时针90度）
+      "Left-top": 270,// 顺时针旋转270度（或逆时针90度）+ 水平翻转
+      "Right-top": 90,// 顺时针旋转90度 + 水平翻转
+      "Right-bottom": 90,// 顺时针旋转90度 + 水平翻转（或等价操作）
+      "Left-bottom": 270// 顺时针旋转270度 + 水平翻转（或等价操作）
+    };
+    return orientationMap[data] || 0;
+  } catch (error) {
+    const err: BusinessError = error as BusinessError;
+    console.error(`current auth trust level is not supported. Code is ${err?.code}, message is ${err?.message}`);
+    return 0;
+  }
+}
+
+/**
+ * 压缩图片入口函数
+ * @param resourceFile：图片文件
+ * @param filePath：压缩后保存的文件路径
+ * @Param fileSize：压缩图片的目标大小
+ * @param targetWidth：压缩后的目标宽度，为保持图片不变形，会进行调整
+ * @param targetHeight：压缩后的目标高度，为保持图片不变形，会进行调整
+ * @param targetFormat：压缩后图片的格式
+ * @param correctOrientation：确保图片为正确方向
+ * @returns filePath：返回压缩后保存图片的路径
+ */
+export async function imageCompress(resourceFile:fs.File, filePath:string, fileSize:number, targetWidth?:number, targetHeight?:number, targetFormat?:string, correctOrientation?:boolean): Promise<string>{
   //创建ImageSource实例
   const IMAGE_QUALITY = 0;
   const maxCompressedImageSize = fileSize;//4M
+  //第一步:创建一个imageSource
   const imageSource : image.ImageSource = image.createImageSource(resourceFile.fd);
+  //第二步：获取图像信息
+  const imageInfo:image.ImageInfo = imageSource.getImageInfoSync(0);
   const decodingOptions: image.DecodingOptions = {
     editable: true, // 是否可编辑。当取值为false时，图片不可二次编辑，如crop等操作将失败。
     desiredPixelFormat: 3, // 解码的像素格式。3表示RGBA_8888。
   }
 
-  const imagePackerApi = image.createImagePacker();
-  let packOpts : image.PackingOption = { format:"image/jpeg", quality:IMAGE_QUALITY };
+  //第三步：调整图片宽高
+  if(targetWidth || targetHeight) {
+    let width = imageInfo.size.width;
+    let height = imageInfo.size.height;
+    if(targetWidth && targetWidth > 0) {
+      targetHeight = targetWidth * height/width;
+      decodingOptions.desiredSize = {
+        height:targetHeight,
+        width:targetWidth
+      }
+    } else if(targetHeight && targetHeight > 0) {
+      targetWidth = width * targetHeight /height;
+      decodingOptions.desiredSize = {
+        height:targetHeight,
+        width:targetWidth
+      }
+    }
+  }
 
+  //第四步：设置旋转角度
+  if(correctOrientation) {
+    let rotate:number = await imageRotate(imageSource);
+    decodingOptions.rotate = rotate;
+  }
+  //第五步：设置format
+  let format = "image/jpeg";
+  if(targetFormat) {
+    format = targetFormat;
+  }
+
+  let packOpts : image.PackingOption = { format:format, quality:IMAGE_QUALITY };
   return new Promise((resolve, reject) => {
     imageSource.createPixelMap(decodingOptions).then(async (sourcePixelMap: image.PixelMap) => {
       // 通过PixelMap进行编码。compressedImageData为打包获取到的图片文件流。
-      let compressedImageData: ArrayBuffer = await imagePackerApi.packToData(sourcePixelMap, packOpts);
+      let fileSize = await packing(sourcePixelMap, filePath, packOpts);
       // 压缩目标图像字节长度
       const maxCompressedImageByte = maxCompressedImageSize;
-      if (maxCompressedImageByte > compressedImageData.byteLength) {
-        // 使用packing二分压缩获取图片文件流
-        compressedImageData = await packingImage(compressedImageData, sourcePixelMap, IMAGE_QUALITY, maxCompressedImageByte);
-      }else {
-        // 使用scale对图片先进行缩放，采用while循环每次递减0.4倍缩放图片，再用packing（图片质量参数quality设置0）获取压缩图片大小，最终查找到最接近指定图片压缩目标大小的缩放倍数的图片压缩数据
-        let imageScale = 1; // 定义图片宽高的缩放倍数，1表示原比例。
-        const REDUCE_SCALE = 0.4; // 图片缩小倍数
-        // 判断压缩后的图片大小是否大于指定图片的压缩目标大小，如果大于，继续降低缩放倍数压缩。
-        while (compressedImageData.byteLength > maxCompressedImageByte) {
-          if (imageScale > 0) {
-            // 性能知识点: 由于scale会直接修改图片PixelMap数据，所以不适用二分查找scale缩放倍数。这里采用循环递减0.4倍缩放图片，来查找确定最适
-            // 合的缩放倍数。如果对图片压缩质量要求不高，建议调高每次递减的缩放倍数reduceScale，减少循环，提升scale压缩性能。
-            imageScale = imageScale - REDUCE_SCALE; // 每次缩放倍数减0.4
-            // 使用scale对图片进行缩放
-            await sourcePixelMap.scale(imageScale, imageScale);
-            // packing压缩
-            compressedImageData = await packing(sourcePixelMap, IMAGE_QUALITY);
-          } else {
-            // imageScale缩放小于等于0时，没有意义，结束压缩。这里不考虑图片缩放倍数小于reduceScale的情况。
-            break;
-          }
-        }
+      if (maxCompressedImageByte > fileSize) {
+        fileSize = await packingImage(sourcePixelMap, filePath, packOpts, maxCompressedImageByte);
       }
-
-      const file: fs.File = fs.openSync(filePath, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE);
-      fs.writeSync(file.fd, compressedImageData);
-      fs.closeSync(file);
       resolve(filePath);
     });
   });
